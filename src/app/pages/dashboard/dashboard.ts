@@ -54,21 +54,27 @@ export class Dashboard implements OnInit {
     this.saveOrder(orderid, this.dashboardService.cancelOrder(orderid), true);
   }
 
-  private saveOrder(id: number, request: Observable<OrderTicket>, refreshDashboard = false): void {
-    if (this.savingOrderIds().includes(id)) return;
+  private saveOrder(
+    orderId: number,
+    updateRequest: Observable<OrderTicket>,
+    refreshDashboard = false,
+  ): void {
+    if (this.savingOrderIds().includes(orderId)) return;
 
-    this.savingOrderIds.update((ids) => [...ids, id]);
+    this.savingOrderIds.update((pendingIds) => [...pendingIds, orderId]);
 
-    request
+    updateRequest
       .pipe(
         finalize(() => {
-          this.savingOrderIds.update((ids) => ids.filter((orderId) => orderId !== id));
+          this.savingOrderIds.update((pendingIds) =>
+            pendingIds.filter((pendingOrderId) => pendingOrderId !== orderId),
+          );
         }),
       )
       .subscribe({
-        next: (updated) => {
+        next: (updatedOrder) => {
           this.ordertickets.update((orders) =>
-            orders.map((order) => (order.id === updated.id ? updated : order)),
+            orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order)),
           );
 
           if (refreshDashboard) {
@@ -77,11 +83,11 @@ export class Dashboard implements OnInit {
                 this.restaurantinfo.set(data.restaurantinfo ?? []);
                 this.mostordered.set(data.mostordered ?? []);
               },
-              error: (err) => alert(err.error?.message ?? 'Could not refresh dashboard sales.'),
+              error: (error) => alert(error.error?.message ?? 'Could not refresh dashboard sales.'),
             });
           }
         },
-        error: (err) => alert(err.error?.message ?? 'Could not update the order.'),
+        error: (error) => alert(error.error?.message ?? 'Could not update the order.'),
       });
   }
 
