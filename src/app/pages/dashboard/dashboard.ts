@@ -50,8 +50,8 @@ export class Dashboard implements OnInit {
     this.saveOrder(orderid, this.dashboardService.advanceOrderStatus(orderid));
   }
 
-  cancelOrder(id: number): void {
-    this.saveOrder(id, this.dashboardService.cancelOrder(id), true);
+  cancelOrder(orderid: number): void {
+    this.saveOrder(orderid, this.dashboardService.cancelOrder(orderid), true);
   }
 
   private saveOrder(id: number, request: Observable<OrderTicket>, refreshDashboard = false): void {
