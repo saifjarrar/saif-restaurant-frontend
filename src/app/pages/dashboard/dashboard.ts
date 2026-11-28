@@ -96,7 +96,7 @@ export class Dashboard implements OnInit {
 
     return (quantity / maxQuantity) * 100;
   }
-  onNewOrder() {
+  navigateToNewOrder() {
     this.router.navigateByUrl('/layout/orders/new-order');
     this.dashboardService.getDashboard();
   }
