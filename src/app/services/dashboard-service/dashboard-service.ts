@@ -87,7 +87,7 @@ export class DashboardService {
   createReservation(reservation: CreateReservationRequest): Observable<Reservation> {
     return this.http.post<Reservation>(`${this.baseUrl}/reservations`, reservation);
   }
-  cancelOrder(id: number): Observable<OrderTicket> {
-    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/cancel`, {});
+  cancelOrder(orderId: number): Observable<OrderTicket> {
+    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${orderId}/cancel`, {});
   }
 }
