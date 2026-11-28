@@ -12,7 +12,7 @@
   </header>
 
   <section class="strip" [attr.aria-label]="'Summary' | translate">
-    @for (info of restaurantinfo(); track info.title) {
+    @for (info of restaurantInfo(); track info.title) {
       <div class="stat">
         <span class="label">{{ info.title | translate }}</span>
         <b>{{ info.value }}</b>
@@ -27,7 +27,7 @@
     <div class="block-head">
       <h2>{{ 'On the kitchen board' | translate }}</h2>
       <div class="head-actions">
-        <span class="count">{{ ordertickets().length }} {{ 'orders' | translate }}</span>
+        <span class="count">{{ orderTickets().length }} {{ 'orders' | translate }}</span>
         <button class="new-btn" type="button" (click)="onNewOrder()">
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 5v14M5 12h14" />
@@ -39,7 +39,7 @@
 
     <div class="tickets">
       @for (
-        order of ordertickets().filter((o) => o.orderstatus.toLowerCase() !== 'cancelled');
+        order of orderTickets().filter((o) => o.orderstatus.toLowerCase() !== 'cancelled');
         track order.id
       ) {
         @let status = order.orderstatus.toLowerCase();
@@ -115,11 +115,11 @@
     <section class="block">
       <div class="block-head">
         <h2>{{ "Tonight's reservations" | translate }}</h2>
-        <span class="count">{{ tonightreservations().length }} {{ 'of 24' | translate }}</span>
+        <span class="count">{{ tonightReservations().length }} {{ 'of 24' | translate }}</span>
       </div>
 
       <ol class="slots">
-        @for (reservation of tonightreservations(); track reservation.time) {
+        @for (reservation of tonightReservations(); track reservation.time) {
           <li>
             <time>{{ reservation.time }}</time>
             <div>
@@ -141,7 +141,7 @@
       </div>
 
       <ul class="dishes">
-        @for (dish of mostordered(); track dish.name) {
+        @for (dish of mostOrdered(); track dish.name) {
           <li>
             <div class="d-row">
               <b>{{ dish.name | translate }}</b>

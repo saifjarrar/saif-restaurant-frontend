@@ -25,18 +25,18 @@ export class Dashboard implements OnInit {
   router = inject(Router);
   dashboardService = inject(DashboardService);
 
-  restaurantinfo = signal<RestaurantInfo[]>([]);
-  ordertickets = signal<OrderTicket[]>([]);
-  tonightreservations = signal<Reservation[]>([]);
-  mostordered = signal<MostOrdered[]>([]);
+  restaurantInfo = signal<RestaurantInfo[]>([]);
+  orderTickets = signal<OrderTicket[]>([]);
+  tonightReservations = signal<Reservation[]>([]);
+  mostOrdered = signal<MostOrdered[]>([]);
 
   ngOnInit(): void {
     this.dashboardService.getDashboard().subscribe({
       next: (data: DashboardData) => {
-        this.restaurantinfo.set(data.restaurantinfo ?? []);
-        this.ordertickets.set(data.ordertickets ?? []);
-        this.tonightreservations.set(data.tonightreservations ?? []);
-        this.mostordered.set(data.mostordered ?? []);
+        this.restaurantInfo.set(data.restaurantinfo ?? []);
+        this.orderTickets.set(data.ordertickets ?? []);
+        this.tonightReservations.set(data.tonightreservations ?? []);
+        this.mostOrdered.set(data.mostordered ?? []);
       },
       error: (err: any) => {
         alert(err.error?.message ?? err.message);
@@ -73,15 +73,15 @@ export class Dashboard implements OnInit {
       )
       .subscribe({
         next: (updatedOrder) => {
-          this.ordertickets.update((orders) =>
+          this.orderTickets.update((orders) =>
             orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order)),
           );
 
           if (refreshDashboard) {
             this.dashboardService.getDashboard().subscribe({
               next: (data) => {
-                this.restaurantinfo.set(data.restaurantinfo ?? []);
-                this.mostordered.set(data.mostordered ?? []);
+                this.restaurantInfo.set(data.restaurantinfo ?? []);
+                this.mostOrdered.set(data.mostordered ?? []);
               },
               error: (error) => alert(error.error?.message ?? 'Could not refresh dashboard sales.'),
             });
@@ -92,7 +92,7 @@ export class Dashboard implements OnInit {
   }
 
   barWidth(quantity: number): number {
-    const max = Math.max(...this.mostordered().map((d) => d.quantity), 1);
+    const max = Math.max(...this.mostOrdered().map((d) => d.quantity), 1);
 
     return (quantity / max) * 100;
   }
