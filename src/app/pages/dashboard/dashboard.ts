@@ -92,9 +92,9 @@ export class Dashboard implements OnInit {
   }
 
   barWidth(quantity: number): number {
-    const max = Math.max(...this.mostOrdered().map((d) => d.quantity), 1);
+    const maxQuantity = Math.max(...this.mostOrdered().map((dish) => dish.quantity), 1);
 
-    return (quantity / max) * 100;
+    return (quantity / maxQuantity) * 100;
   }
   onNewOrder() {
     this.router.navigateByUrl('/layout/orders/new-order');
