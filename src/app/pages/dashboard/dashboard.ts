@@ -46,7 +46,7 @@ export class Dashboard implements OnInit {
 
   readonly savingOrderIds = signal<number[]>([]);
 
-  markAs(id: number): void {
+  advanceOrderStatus(id: number): void {
     this.saveOrder(id, this.dashboardService.advanceOrder(id));
   }
 
@@ -54,11 +54,7 @@ export class Dashboard implements OnInit {
     this.saveOrder(id, this.dashboardService.cancelOrder(id), true);
   }
 
-  private saveOrder(
-    id: number,
-    request: Observable<OrderTicket>,
-    refreshDashboard = false,
-  ): void {
+  private saveOrder(id: number, request: Observable<OrderTicket>, refreshDashboard = false): void {
     if (this.savingOrderIds().includes(id)) return;
 
     this.savingOrderIds.update((ids) => [...ids, id]);
