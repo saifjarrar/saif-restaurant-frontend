@@ -78,7 +78,7 @@ export class DashboardService {
     return this.http.get<OrderData>(this.baseUrl);
   }
 
-  advanceOrder(id: number): Observable<OrderTicket> {
+  advanceOrderStatus(id: number): Observable<OrderTicket> {
     return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/advance`, {});
   }
   createOrder(order: CreateOrderRequest): Observable<OrderTicket> {

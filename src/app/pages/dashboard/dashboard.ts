@@ -47,7 +47,7 @@ export class Dashboard implements OnInit {
   readonly savingOrderIds = signal<number[]>([]);
 
   advanceOrderStatus(orderid: number): void {
-    this.saveOrder(orderid, this.dashboardService.advanceOrder(orderid));
+    this.saveOrder(orderid, this.dashboardService.advanceOrderStatus(orderid));
   }
 
   cancelOrder(id: number): void {
