@@ -25,10 +25,9 @@ export class OrderService {
   }
 
   // Advance order status
-  advanceOrder(id: number): Observable<OrderTicket> {
-    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/advance`, {});
+  advanceOrderStatus(orderId: number): Observable<OrderTicket> {
+    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${orderId}/advance`, {});
   }
-
   // Cancel order
   cancelOrder(id: number): Observable<OrderTicket> {
     return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/cancel`, {});
