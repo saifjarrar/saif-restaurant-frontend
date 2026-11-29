@@ -89,6 +89,12 @@ export class Reservation {
   }
 
   private submitReservation(onSuccess: () => void): void {
+    if (this.isSending()) return;
+
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
