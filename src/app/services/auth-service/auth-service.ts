@@ -22,6 +22,18 @@ export interface LoginResponse {
   result: LoginResult | null;
 }
 
+export interface SignupRequest {
+  email: string;
+  password: string;
+}
+
+export interface SignupResponse {
+  isSuccess?: boolean;
+  result?: unknown;
+  errors?: string[];
+  message?: string;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -30,6 +42,10 @@ export class AuthService {
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${API_URL}/Auth/login`, credentials);
+  }
+
+  signup(credentials: SignupRequest): Observable<SignupResponse> {
+    return this.http.post<SignupResponse>(`${API_URL}/Auth/register`, credentials);
   }
   // يحفظ التوكن والدور بعد تسجيل الدخول
   saveSession(token: string, role: string) {
