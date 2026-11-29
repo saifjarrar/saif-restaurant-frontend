@@ -1,11 +1,10 @@
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { API_URL } from '../../config/api-url';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, timeout, TimeoutError } from 'rxjs';
-import { AuthService, LoginResponse } from '../../services/auth-service/auth-service';
+import { HttpErrorResponse } from '@angular/common/http';
+import { AuthService } from '../../services/auth-service/auth-service';
 
 @Component({
   imports: [TranslatePipe, ReactiveFormsModule],
@@ -14,7 +13,6 @@ import { AuthService, LoginResponse } from '../../services/auth-service/auth-ser
   templateUrl: './login.html',
 })
 export class Login {
-  http = inject(HttpClient);
   router = inject(Router);
   auth = inject(AuthService);
 
@@ -44,8 +42,8 @@ export class Login {
     }
 
     this.submitting.set(true);
-    this.http
-      .post<LoginResponse>(`${API_URL}/Auth/login`, this.userform.value)
+    this.auth
+      .login(this.userform.value)
       .pipe(
         timeout(75_000),
         finalize(() => this.submitting.set(false)),
