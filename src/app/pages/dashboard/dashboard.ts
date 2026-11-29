@@ -22,7 +22,9 @@ import { toSignal } from '@angular/core/rxjs-interop';
 })
 export class Dashboard implements OnInit {
   date = new Date();
+
   router = inject(Router);
+
   dashboardService = inject(DashboardService);
 
   restaurantInfo = signal<RestaurantInfo[]>([]);
@@ -82,11 +84,13 @@ export class Dashboard implements OnInit {
         error: (error) => alert(error.error?.message ?? 'Could not update the order.'),
       });
   }
+
   private replaceOrderInList(updatedOrder: OrderTicket): void {
     this.orderTickets.update((orders) =>
       orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order)),
     );
   }
+
   private refreshDashboardSummary(): void {
     this.dashboardService.getDashboard().subscribe({
       next: (data) => {
@@ -102,10 +106,11 @@ export class Dashboard implements OnInit {
 
     return (quantity / maxQuantity) * 100;
   }
+
   navigateToNewOrder() {
     this.router.navigateByUrl('/layout/orders/new-order');
-    this.dashboardService.getDashboard();
   }
+
   private readonly now = toSignal(timer(0, 1000).pipe(map(() => Date.now())), {
     initialValue: Date.now(),
   });
@@ -119,6 +124,7 @@ export class Dashboard implements OnInit {
 
     return minutes > 0 ? `Ready in about ${minutes} min` : 'Estimated ready time reached';
   }
+
   get isWeekend(): boolean {
     const day = new Date().getDay();
     return day === 5 || day === 6;
