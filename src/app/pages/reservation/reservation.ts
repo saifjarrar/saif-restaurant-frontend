@@ -75,30 +75,19 @@ export class Reservation {
     return `${year}-${month}-${day}`;
   }
 
-  confirm() {
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
-
-    const request = this.form.getRawValue();
-
-    this.isSending.set(true);
-    this.errorMessage.set('');
-
-    this.dashboardService.createReservation(request).subscribe({
-      next: () => {
-        this.isSending.set(false);
-        this.router.navigateByUrl('/layout/dashboard');
-      },
-
-      error: (err) => {
-        this.isSending.set(false);
-        this.errorMessage.set(err.error?.message ?? 'Something went wrong. Please try again.');
-      },
+  confirm(): void {
+    this.submitReservation(() => {
+      this.router.navigateByUrl('/layout/dashboard');
     });
   }
-  confirmcustomer() {
+
+  confirmcustomer(): void {
+    this.submitReservation(() => {
+      alert(this.language.translate('Reservation created successfully!'));
+    });
+  }
+
+  private submitReservation(onSuccess: () => void): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
@@ -112,12 +101,11 @@ export class Reservation {
     this.dashboardService.createReservation(request).subscribe({
       next: () => {
         this.isSending.set(false);
-        alert(this.language.translate('Reservation created successfully!'));
+        onSuccess();
       },
-
-      error: (err) => {
+      error: (error) => {
         this.isSending.set(false);
-        this.errorMessage.set(err.error?.message ?? 'Something went wrong. Please try again.');
+        this.errorMessage.set(error.error?.message ?? 'Something went wrong. Please try again.');
       },
     });
   }
