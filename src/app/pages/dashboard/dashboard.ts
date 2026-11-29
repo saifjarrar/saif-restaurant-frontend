@@ -73,9 +73,7 @@ export class Dashboard implements OnInit {
       )
       .subscribe({
         next: (updatedOrder) => {
-          this.orderTickets.update((orders) =>
-            orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order)),
-          );
+          this.replaceOrderInList(updatedOrder);
 
           if (refreshDashboard) {
             this.refreshDashboardSummary();
@@ -83,6 +81,11 @@ export class Dashboard implements OnInit {
         },
         error: (error) => alert(error.error?.message ?? 'Could not update the order.'),
       });
+  }
+  private replaceOrderInList(updatedOrder: OrderTicket): void {
+    this.orderTickets.update((orders) =>
+      orders.map((order) => (order.id === updatedOrder.id ? updatedOrder : order)),
+    );
   }
   private refreshDashboardSummary(): void {
     this.dashboardService.getDashboard().subscribe({
