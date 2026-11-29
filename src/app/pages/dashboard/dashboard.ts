@@ -78,17 +78,20 @@ export class Dashboard implements OnInit {
           );
 
           if (refreshDashboard) {
-            this.dashboardService.getDashboard().subscribe({
-              next: (data) => {
-                this.restaurantInfo.set(data.restaurantinfo ?? []);
-                this.mostOrdered.set(data.mostordered ?? []);
-              },
-              error: (error) => alert(error.error?.message ?? 'Could not refresh dashboard sales.'),
-            });
+            this.refreshDashboardSummary();
           }
         },
         error: (error) => alert(error.error?.message ?? 'Could not update the order.'),
       });
+  }
+  private refreshDashboardSummary(): void {
+    this.dashboardService.getDashboard().subscribe({
+      next: (data) => {
+        this.restaurantInfo.set(data.restaurantinfo ?? []);
+        this.mostOrdered.set(data.mostordered ?? []);
+      },
+      error: (error) => alert(error.error?.message ?? 'Could not refresh dashboard sales.'),
+    });
   }
 
   barWidth(quantity: number): number {
