@@ -33,6 +33,10 @@ export class Dashboard implements OnInit {
   mostOrdered = signal<MostOrdered[]>([]);
 
   ngOnInit(): void {
+    this.loadDashboard();
+  }
+
+  private loadDashboard(): void {
     this.dashboardService.getDashboard().subscribe({
       next: (data: DashboardData) => {
         this.restaurantInfo.set(data.restaurantinfo ?? []);
@@ -40,8 +44,8 @@ export class Dashboard implements OnInit {
         this.tonightReservations.set(data.tonightreservations ?? []);
         this.mostOrdered.set(data.mostordered ?? []);
       },
-      error: (err: any) => {
-        alert(err.error?.message ?? err.message);
+      error: (error) => {
+        alert(error.error?.message ?? error.message);
       },
     });
   }
