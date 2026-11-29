@@ -4,6 +4,7 @@ import { OrderService } from '../../services/order.service';
 import { OrderTicket } from '../../models/order.model';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '../../../../i18n/translate.pipe';
+import { finalize } from 'rxjs';
 @Component({
   selector: 'app-new-order',
   imports: [TranslatePipe, ReactiveFormsModule],
@@ -58,19 +59,19 @@ export class NewOrder {
     this.isSending.set(true);
     this.errorMessage.set('');
 
-    this.orderService.createOrder(request).subscribe({
-      next: (order) => {
-        this.isSending.set(false);
-        this.created.emit(order);
-        this.resetForm();
-        this.onDashboard();
-      },
-
-      error: (err) => {
-        this.isSending.set(false);
-        this.errorMessage.set(err.error?.message ?? 'Something went wrong. Please try again.');
-      },
-    });
+    this.orderService
+      .createOrder(request)
+      .pipe(finalize(() => this.isSending.set(false)))
+      .subscribe({
+        next: (order) => {
+          this.created.emit(order);
+          this.resetForm();
+          this.onDashboard();
+        },
+        error: (error) => {
+          this.errorMessage.set(error.error?.message ?? 'Something went wrong. Please try again.');
+        },
+      });
   }
 
   private resetForm() {
