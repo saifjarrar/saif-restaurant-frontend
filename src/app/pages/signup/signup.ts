@@ -1,18 +1,11 @@
 import { LanguageService } from '../../i18n/language';
 import { TranslatePipe } from '../../i18n/translate.pipe';
-import { API_URL } from '../../config/api-url';
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize, timeout, TimeoutError } from 'rxjs';
-
-interface SignupResponse {
-  isSuccess?: boolean;
-  result?: any;
-  errors?: string[];
-  message?: string;
-}
+import { AuthService } from '../../services/auth-service/auth-service';
 
 @Component({
   imports: [TranslatePipe, ReactiveFormsModule],
@@ -22,8 +15,8 @@ interface SignupResponse {
 })
 export class Signup {
   private readonly language = inject(LanguageService);
+  private readonly auth = inject(AuthService);
   router = inject(Router);
-  http = inject(HttpClient);
 
   readonly errorMessage = signal('');
   readonly submitting = signal(false);
@@ -66,8 +59,8 @@ export class Signup {
 
     this.submitting.set(true);
 
-    this.http
-      .post<SignupResponse>(`${API_URL}/Auth/register`, signupvalue)
+    this.auth
+      .signup(signupvalue)
       .pipe(
         timeout(75_000),
         finalize(() => this.submitting.set(false)),
