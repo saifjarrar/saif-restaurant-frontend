@@ -39,10 +39,9 @@ export class Dashboard implements OnInit {
   private loadDashboard(): void {
     this.dashboardService.getDashboard().subscribe({
       next: (data: DashboardData) => {
-        this.restaurantInfo.set(data.restaurantinfo ?? []);
+        this.updateDashboardSummary(data);
         this.orderTickets.set(data.ordertickets ?? []);
         this.tonightReservations.set(data.tonightreservations ?? []);
-        this.mostOrdered.set(data.mostordered ?? []);
       },
       error: (error) => {
         alert(error.error?.message ?? error.message);
@@ -97,12 +96,17 @@ export class Dashboard implements OnInit {
 
   private refreshDashboardSummary(): void {
     this.dashboardService.getDashboard().subscribe({
-      next: (data) => {
-        this.restaurantInfo.set(data.restaurantinfo ?? []);
-        this.mostOrdered.set(data.mostordered ?? []);
+      next: (data: DashboardData) => {
+        this.updateDashboardSummary(data);
       },
-      error: (error) => alert(error.error?.message ?? 'Could not refresh dashboard sales.'),
+      error: (error) => {
+        alert(error.error?.message ?? 'Could not refresh dashboard sales.');
+      },
     });
+  }
+  private updateDashboardSummary(data: DashboardData): void {
+    this.restaurantInfo.set(data.restaurantinfo ?? []);
+    this.mostOrdered.set(data.mostordered ?? []);
   }
 
   barWidth(quantity: number): number {
