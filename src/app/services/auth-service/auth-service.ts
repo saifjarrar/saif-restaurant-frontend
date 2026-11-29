@@ -1,5 +1,7 @@
-// المسار المقترح: src/app/services/auth-service/auth-service.ts
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { API_URL } from '../../config/api-url';
 
 // شكل الرد الفعلي من الباك إند عندك (ApiResponse مع LoginResponseDto جواته)
 export interface LoginResult {
@@ -7,6 +9,10 @@ export interface LoginResult {
   token: string;
   role: string;
   expiersAt: string; // الاسم مكتوب هيك بالباك إند (ExpiersAt)، فبيوصل هيك
+}
+export interface LoginRequest {
+  email: string;
+  password: string;
 }
 
 export interface LoginResponse {
@@ -20,6 +26,11 @@ export interface LoginResponse {
   providedIn: 'root',
 })
 export class AuthService {
+  private readonly http = inject(HttpClient);
+
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${API_URL}/Auth/login`, credentials);
+  }
   // يحفظ التوكن والدور بعد تسجيل الدخول
   saveSession(token: string, role: string) {
     localStorage.setItem('token', token);
