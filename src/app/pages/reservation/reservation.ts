@@ -5,6 +5,7 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { DashboardService } from '../../services/dashboard-service/dashboard-service';
 import { AuthService } from '../../services/auth-service/auth-service';
+import { finalize } from 'rxjs';
 
 @Component({
   selector: 'app-reservation',
@@ -98,15 +99,16 @@ export class Reservation {
     this.isSending.set(true);
     this.errorMessage.set('');
 
-    this.dashboardService.createReservation(request).subscribe({
-      next: () => {
-        this.isSending.set(false);
-        onSuccess();
-      },
-      error: (error) => {
-        this.isSending.set(false);
-        this.errorMessage.set(error.error?.message ?? 'Something went wrong. Please try again.');
-      },
-    });
+    this.dashboardService
+      .createReservation(request)
+      .pipe(finalize(() => this.isSending.set(false)))
+      .subscribe({
+        next: () => {
+          onSuccess();
+        },
+        error: (error) => {
+          this.errorMessage.set(error.error?.message ?? 'Something went wrong. Please try again.');
+        },
+      });
   }
 }
