@@ -48,7 +48,9 @@ export class NewOrder {
     this.dishes.removeAt(index);
   }
 
-  send() {
+  send(): void {
+    if (this.isSending()) return;
+
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
