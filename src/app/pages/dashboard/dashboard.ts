@@ -10,7 +10,7 @@ import {
 } from '../../services/dashboard-service/dashboard-service';
 import { DatePipe } from '@angular/common';
 import { Router } from '@angular/router';
-import { finalize, map, Observable, timer } from 'rxjs';
+import { finalize, map, Observable, tap, timer } from 'rxjs';
 import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -55,15 +55,15 @@ export class Dashboard implements OnInit {
     this.saveOrder(orderid, this.dashboardService.advanceOrderStatus(orderid));
   }
 
-  cancelOrder(orderid: number): void {
-    this.saveOrder(orderid, this.dashboardService.cancelOrder(orderid), true);
+  cancelOrder(orderId: number): void {
+    const cancellationRequest = this.dashboardService
+      .cancelOrder(orderId)
+      .pipe(tap(() => this.refreshDashboardSummary()));
+
+    this.saveOrder(orderId, cancellationRequest);
   }
 
-  private saveOrder(
-    orderId: number,
-    updateRequest: Observable<OrderTicket>,
-    refreshDashboard = false,
-  ): void {
+  private saveOrder(orderId: number, updateRequest: Observable<OrderTicket>): void {
     if (this.savingOrderIds().includes(orderId)) return;
 
     this.savingOrderIds.update((pendingIds) => [...pendingIds, orderId]);
@@ -79,10 +79,6 @@ export class Dashboard implements OnInit {
       .subscribe({
         next: (updatedOrder) => {
           this.replaceOrderInList(updatedOrder);
-
-          if (refreshDashboard) {
-            this.refreshDashboardSummary();
-          }
         },
         error: (error) => alert(error.error?.message ?? 'Could not update the order.'),
       });
