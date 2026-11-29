@@ -66,7 +66,6 @@ export class Signup {
 
     this.submitting.set(true);
 
-    this.submitting.set(true);
     this.http
       .post<SignupResponse>(`${API_URL}/Auth/register`, signupvalue)
       .pipe(
