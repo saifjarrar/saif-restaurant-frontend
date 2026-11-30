@@ -21,16 +21,16 @@ import { toSignal } from '@angular/core/rxjs-interop';
   imports: [TranslatePipe, DatePipe],
 })
 export class Dashboard implements OnInit {
-  date = new Date();
+  readonly date = new Date();
 
-  router = inject(Router);
+  readonly router = inject(Router);
 
-  dashboardService = inject(DashboardService);
+  readonly dashboardService = inject(DashboardService);
 
-  restaurantInfo = signal<RestaurantInfo[]>([]);
-  orderTickets = signal<OrderTicket[]>([]);
-  tonightReservations = signal<Reservation[]>([]);
-  mostOrdered = signal<MostOrdered[]>([]);
+  readonly restaurantInfo = signal<RestaurantInfo[]>([]);
+  readonly orderTickets = signal<OrderTicket[]>([]);
+  readonly tonightReservations = signal<Reservation[]>([]);
+  readonly mostOrdered = signal<MostOrdered[]>([]);
 
   ngOnInit(): void {
     this.loadDashboard();
@@ -51,8 +51,8 @@ export class Dashboard implements OnInit {
 
   readonly savingOrderIds = signal<number[]>([]);
 
-  advanceOrderStatus(orderid: number): void {
-    this.saveOrder(orderid, this.dashboardService.advanceOrderStatus(orderid));
+  advanceOrderStatus(orderId: number): void {
+    this.saveOrder(orderId, this.dashboardService.advanceOrderStatus(orderId));
   }
 
   cancelOrder(orderId: number): void {
@@ -100,6 +100,7 @@ export class Dashboard implements OnInit {
       },
     });
   }
+
   private updateDashboardSummary(data: DashboardData): void {
     this.restaurantInfo.set(data.restaurantinfo ?? []);
     this.mostOrdered.set(data.mostordered ?? []);
@@ -111,7 +112,7 @@ export class Dashboard implements OnInit {
     return (quantity / maxQuantity) * 100;
   }
 
-  navigateToNewOrder() {
+  navigateToNewOrder(): void {
     this.router.navigateByUrl('/layout/orders/new-order');
   }
 
