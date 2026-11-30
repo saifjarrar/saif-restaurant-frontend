@@ -1,17 +1,18 @@
-import { TranslatePipe } from '../../i18n/translate.pipe';
+import { DatePipe } from '@angular/common';
 import { Component, inject, OnInit, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
+import { finalize, map, Observable, tap, timer } from 'rxjs';
+
+import { TranslatePipe } from '../../i18n/translate.pipe';
 import {
+  DashboardData,
   DashboardService,
   MostOrdered,
   OrderTicket,
-  DashboardData,
   Reservation,
   RestaurantInfo,
 } from '../../services/dashboard-service/dashboard-service';
-import { DatePipe } from '@angular/common';
-import { Router } from '@angular/router';
-import { finalize, map, Observable, tap, timer } from 'rxjs';
-import { toSignal } from '@angular/core/rxjs-interop';
 
 @Component({
   selector: 'app-dashboard',
@@ -23,14 +24,19 @@ import { toSignal } from '@angular/core/rxjs-interop';
 export class Dashboard implements OnInit {
   date = new Date();
 
-  router = inject(Router);
-
-  dashboardService = inject(DashboardService);
+  private readonly router = inject(Router);
+  private readonly dashboardService = inject(DashboardService);
 
   restaurantInfo = signal<RestaurantInfo[]>([]);
   orderTickets = signal<OrderTicket[]>([]);
   tonightReservations = signal<Reservation[]>([]);
   mostOrdered = signal<MostOrdered[]>([]);
+
+  readonly savingOrderIds = signal<number[]>([]);
+
+  private readonly now = toSignal(timer(0, 1000).pipe(map(() => Date.now())), {
+    initialValue: Date.now(),
+  });
 
   ngOnInit(): void {
     this.loadDashboard();
@@ -49,10 +55,8 @@ export class Dashboard implements OnInit {
     });
   }
 
-  readonly savingOrderIds = signal<number[]>([]);
-
-  advanceOrderStatus(orderid: number): void {
-    this.saveOrder(orderid, this.dashboardService.advanceOrderStatus(orderid));
+  advanceOrderStatus(orderId: number): void {
+    this.saveOrder(orderId, this.dashboardService.advanceOrderStatus(orderId));
   }
 
   cancelOrder(orderId: number): void {
@@ -64,7 +68,9 @@ export class Dashboard implements OnInit {
   }
 
   private saveOrder(orderId: number, updateRequest: Observable<OrderTicket>): void {
-    if (this.savingOrderIds().includes(orderId)) return;
+    if (this.savingOrderIds().includes(orderId)) {
+      return;
+    }
 
     this.savingOrderIds.update((pendingIds) => [...pendingIds, orderId]);
 
@@ -100,6 +106,7 @@ export class Dashboard implements OnInit {
       },
     });
   }
+
   private updateDashboardSummary(data: DashboardData): void {
     this.restaurantInfo.set(data.restaurantinfo ?? []);
     this.mostOrdered.set(data.mostordered ?? []);
@@ -111,13 +118,9 @@ export class Dashboard implements OnInit {
     return (quantity / maxQuantity) * 100;
   }
 
-  navigateToNewOrder() {
+  navigateToNewOrder(): void {
     this.router.navigateByUrl('/layout/orders/new-order');
   }
-
-  private readonly now = toSignal(timer(0, 1000).pipe(map(() => Date.now())), {
-    initialValue: Date.now(),
-  });
 
   readyTimeLabel(order: OrderTicket): string {
     if (!order.readyAt) {
@@ -131,6 +134,7 @@ export class Dashboard implements OnInit {
 
   get isWeekend(): boolean {
     const day = new Date().getDay();
+
     return day === 5 || day === 6;
   }
 }
