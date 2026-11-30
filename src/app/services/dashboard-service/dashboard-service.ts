@@ -78,8 +78,8 @@ export class DashboardService {
     return this.http.get<OrderData>(this.baseUrl);
   }
 
-  advanceOrder(id: number): Observable<OrderTicket> {
-    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/advance`, {});
+  advanceOrderStatus(orderId: number): Observable<OrderTicket> {
+    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${orderId}/advance`, {});
   }
   createOrder(order: CreateOrderRequest): Observable<OrderTicket> {
     return this.http.post<OrderTicket>(`${this.baseUrl}/orders`, order);
@@ -87,7 +87,7 @@ export class DashboardService {
   createReservation(reservation: CreateReservationRequest): Observable<Reservation> {
     return this.http.post<Reservation>(`${this.baseUrl}/reservations`, reservation);
   }
-  cancelOrder(id: number): Observable<OrderTicket> {
-    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${id}/cancel`, {});
+  cancelOrder(orderId: number): Observable<OrderTicket> {
+    return this.http.put<OrderTicket>(`${this.baseUrl}/orders/${orderId}/cancel`, {});
   }
 }
