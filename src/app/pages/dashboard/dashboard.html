@@ -1,3 +1,4 @@
+
 <main class="page">
   <header class="head">
     <div>
@@ -16,9 +17,10 @@
       <div class="stat">
         <span class="label">{{ info.title | translate }}</span>
         <b>{{ info.value }}</b>
-        <small [class.up]="info.color === 'up'"
-          >{{ info.change ?? '' | translate }} {{ info.describe | translate }}</small
-        >
+        <small [class.up]="info.color === 'up'">
+          {{ (info.change ?? '') | translate }}
+          {{ info.describe | translate }}
+        </small>
       </div>
     }
   </section>
@@ -124,10 +126,10 @@
             <time>{{ reservation.time }}</time>
             <div>
               <b>{{ reservation.name }}</b>
-              <small
-                >{{ reservation.guests }} {{ 'guests ·' | translate }}
-                {{ reservation.table | translate }}</small
-              >
+              <small>
+                {{ reservation.guests }} {{ 'guests ·' | translate }}
+                {{ reservation.table | translate }}
+              </small>
             </div>
           </li>
         }
