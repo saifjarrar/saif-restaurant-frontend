@@ -4,7 +4,6 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
   CreateOrderRequest,
-  OrderData,
   OrderTicket,
 } from '../../features/orders/models/order.model';
 
@@ -60,10 +59,6 @@ export class DashboardService {
 
   getDashboard(): Observable<DashboardData> {
     return this.http.get<DashboardData>(this.baseUrl);
-  }
-
-  getorder(): Observable<OrderData> {
-    return this.http.get<OrderData>(this.baseUrl);
   }
 
   advanceOrderStatus(orderId: number): Observable<OrderTicket> {
