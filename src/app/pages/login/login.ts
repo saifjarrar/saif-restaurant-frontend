@@ -24,6 +24,12 @@ export class Login {
     password: new FormControl('', [Validators.required, Validators.minLength(6)]),
   });
 
+  private readonly errorMessages: Record<number, string> = {
+    0: 'Unable to connect to the server. Please try again later.',
+    401: 'Incorrect email or password. Please check your credentials.',
+    423: 'Your account has been temporarily locked after 5 failed login attempts. Please try again in 10 minutes.',
+  };
+
   get email() {
     return this.userform.get('email');
   }
@@ -34,6 +40,7 @@ export class Login {
 
   onLogin() {
     if (this.submitting()) return;
+
     this.errorMessage.set('');
 
     if (this.userform.invalid) {
@@ -42,6 +49,7 @@ export class Login {
     }
 
     this.submitting.set(true);
+
     this.auth
       .login(this.userform.value)
       .pipe(
@@ -61,13 +69,13 @@ export class Login {
           }
         },
 
-        error: (error) => {
+        error: (error: HttpErrorResponse | TimeoutError) => {
           this.errorMessage.set(this.getLoginErrorMessage(error));
         },
       });
   }
 
-  getReadableError(errors?: string[]): string {
+  private getReadableError(errors?: string[]): string {
     const error = (Array.isArray(errors) ? errors : []).find(
       (item) => item && item.trim() !== '' && item.trim() !== '-',
     );
@@ -103,26 +111,15 @@ export class Login {
       return 'The server took too long to respond. Please try again.';
     }
 
-    switch (error.status) {
-      case 0:
-        return 'Unable to connect to the server. Please try again later.';
-
-      case 423:
-        return 'Your account has been temporarily locked after 5 failed login attempts. Please try again in 10 minutes.';
-
-      case 401:
-        return 'Incorrect email or password. Please check your credentials.';
-
-      case 400:
-        return this.getReadableError(error.error?.errors);
-
-      default:
-        if (error.status >= 500) {
-          return 'Something went wrong on the server. Please try again later.';
-        }
-
-        return 'Login failed. Please try again.';
+    if (error.status === 400) {
+      return this.getReadableError(error.error?.errors);
     }
+
+    if (error.status >= 500) {
+      return 'Something went wrong on the server. Please try again later.';
+    }
+
+    return this.errorMessages[error.status] ?? 'Login failed. Please try again.';
   }
 
   onSignup() {
